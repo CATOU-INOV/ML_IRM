@@ -1,36 +1,259 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Brain Tumor Classifier - Classification IRM</title>
-    <style>
-       /* TODO: Ajouter du CSS */
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brain Tumor Classifier</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); /* LE FOND BLEU EST ICI */
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+ 
+    .container {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        width: 90%;
+        max-width: 800px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+ 
+    h1 {
+        text-align: center;
+        color: #0077b6;
+    }
+ 
+    p.subtitle {
+        text-align: center;
+        color: #333;
+        margin-bottom: 30px;
+    }
+ 
+    .upload-section {
+        border: 2px dashed #0077b6;
+        border-radius: 15px;
+        padding: 40px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-bottom: 20px;
+    }
+ 
+    .upload-section:hover {
+        background: #e0f7fa;
+        border-color: #00b4d8;
+    }
+ 
+    input[type="file"] {
+        display: none;
+    }
+ 
+    .upload-button {
+        background: #0077b6;
+        color: white;
+        padding: 15px 30px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.3s;
+        font-weight: bold;
+    }
+ 
+    .upload-button:hover {
+        background: #00b4d8;
+    }
+ 
+    #preview {
+        margin: 20px 0;
+        text-align: center;
+    }
+ 
+    #preview img {
+        max-width: 100%;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+ 
+    #result {
+        margin-top: 20px;
+        padding: 20px;
+        border-radius: 10px;
+        display: none;
+    }
+ 
+    .result-success {
+        background: #d4edda;
+        color: #155724;
+        border: 2px solid #c3e6cb;
+    }
+ 
+    .result-error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 2px solid #f5c6cb;
+    }
+ 
+    .class-result {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+ 
+    .confidence {
+        font-size: 18px;
+        color: #333;
+    }
+ 
+    .probabilities {
+        margin-top: 15px;
+    }
+ 
+    .prob-bar {
+        margin: 10px 0;
+    }
+ 
+    .prob-label {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+ 
+    .prob-value {
+        background: #e0e0e0;
+        height: 30px;
+        border-radius: 5px;
+        overflow: hidden;
+    }
+ 
+    .prob-fill {
+        background: linear-gradient(90deg, #4facfe, #00f2fe);
+        height: 100%;
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+        color: white;
+        font-weight: bold;
+        transition: width 0.5s;
+    }
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>Classification de Tumeurs Cerebrales</h1>
-        <p style="text-align: center; color: #666;">Systeme d'aide au diagnostic par IRM</p>
-        
-        <div class="upload-section">
-            <form id="uploadForm" enctype="multipart/form-data">
-                <input type="file" id="imageInput" accept="image/*" required>
-                <button type="submit">Analyser l'IRM</button>
-            </form>
-            
-            <div id="preview"></div>
-        </div>
-        
-        <div class="info">
-            <h3>Classes detectees:</h3>
-            <ul>
-                <li><strong>Gliome:</strong> Tumeur gliale</li>
-                <li><strong>Meningiome:</strong> Tumeur des meninges</li>
-                <li><strong>Tumeur pituitaire:</strong> Tumeur de la glande pituitaire</li>
-                <li><strong>Pas de tumeur:</strong> IRM normale</li>
-            </ul>
-        </div>
-    </div>
+<div class="container">
+<h1>Classification de Tumeurs Cérébrales</h1>
+<p class="subtitle">Système d'aide au diagnostic par IRM</p>
+ 
+    <div class="upload-section" onclick="document.getElementById('imageInput').click()">
+<div class="upload-button">Sélectionner une IRM</div>
+<p style="margin-top: 15px; color: #666;">ou glissez-déposez une image ici</p>
+<p style="font-size: 12px; color: #999;">Formats acceptés: JPG, PNG (max 16MB)</p>
+<input type="file" id="imageInput" accept="image/*" required>
+</div>
+ 
+    <div id="preview"></div>
+<div id="result"></div>
+</div>
+ 
+<script>
+    const imageInput = document.getElementById('imageInput');
+    const preview = document.getElementById('preview');
+    const result = document.getElementById('result');
+    const uploadSection = document.querySelector('.upload-section');
+ 
+    imageInput.addEventListener('change', handleFileSelect);
+ 
+    function handleFileSelect(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+ 
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.innerHTML = '<img src="' + e.target.result + '" alt="IRM sélectionnée">';
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+ 
+        uploadImage(file);
+    }
+ 
+    async function uploadImage(file) {
+        const formData = new FormData();
+        formData.append('image', file);
+ 
+        result.style.display = 'none';
+ 
+        try {
+            const response = await fetch('/predict', {
+                method: 'POST',
+                body: formData
+            });
+ 
+            const data = await response.json();
+ 
+            if (response.ok) {
+                displayResult(data);
+            } else {
+                displayError(data.error || 'Erreur lors de la prédiction');
+            }
+        } catch (error) {
+            displayError('Erreur de connexion: ' + error.message);
+        }
+    }
+ 
+    function displayResult(data) {
+        // C'est ici que ton interface lit les données envoyées par Python
+        const className = data.class_name;
+        const confidence = (data.confidence * 100).toFixed(2);
+        const probabilities = data.probabilities;
+ 
+        let html = '<div class="result-success">';
+        html += '<div class="class-result">Classe détectée: ' + className + '</div>';
+        html += '<div class="confidence">Confiance: ' + confidence + '%</div>';
+        html += '<div class="probabilities"><strong>Probabilités par classe:</strong>';
+ 
+        for (const [cls, prob] of Object.entries(probabilities)) {
+            const percentage = (prob * 100).toFixed(1);
+            html += '<div class="prob-bar">';
+            html += '<div class="prob-label">' + cls + '</div>';
+            html += '<div class="prob-value">';
+            html += '<div class="prob-fill" style="width: ' + percentage + '%">' + percentage + '%</div>';
+            html += '</div></div>';
+        }
+ 
+        html += '</div></div>';
+ 
+        result.innerHTML = html;
+        result.style.display = 'block';
+    }
+ 
+    function displayError(message) {
+        result.innerHTML = '<div class="result-error"><strong>Erreur:</strong> ' + message + '</div>';
+        result.style.display = 'block';
+    }
+ 
+    // Drag & drop
+    uploadSection.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadSection.style.background = '#e0f7fa';
+    });
+ 
+    uploadSection.addEventListener('dragleave', () => {
+        uploadSection.style.background = '';
+    });
+ 
+    uploadSection.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadSection.style.background = '';
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            imageInput.files = files;
+            handleFileSelect({target: {files: files}});
+        }
+    });
+</script>
 </body>
 </html>

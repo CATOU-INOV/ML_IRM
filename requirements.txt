@@ -1,29 +1,26 @@
-# Dependances pour l'application de classification de tumeurs cerebrales
-# TODO: Completez avec les versions appropriees
-
 # Framework web
-# flask==...
-
+flask==3.0.3
+ 
 # Deep Learning
-# tensorflow==...
-# keras==...
-
+tensorflow==2.19.1
+ 
+# Machine Learning (MANQUAIT ICI !)
+scikit-learn
+ 
 # Traitement d'images
-# opencv-python==...
-# Pillow==...
-
+# Utilisez la version headless pour Docker (évite les erreurs libGL)
+opencv-python-headless==4.9.0.80
+Pillow==10.3.0
+ 
 # Data science
-# numpy==...
-# pandas==...
-# matplotlib==...
-# seaborn==...
-
+numpy==1.26.4
+pandas==2.2.2
+ 
 # Serveur WSGI pour production
-# gunicorn==...
-
-# Kaggle API (pour telecharger le dataset)
-# kaggle==...
-
-# Optionnel : pour les tests
-# pytest==...
-# requests==...
+gunicorn==21.2.0
+ 
+# Optionnel (utiles si tu lances les scripts d'exploration, sinon tu peux retirer)
+matplotlib==3.8.4
+seaborn==0.13.2
+kaggle==1.6.12
+requests==2.32.3
